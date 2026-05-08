@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WeatherSphere | Cityscapes & Forecasts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ========== GLOBAL RESET & VARIABLES ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        :root {
+            --white: #ffffff;
+            --transp-white-1: rgba(255, 255, 255, 0.25);
+            --transp-white-2: rgba(255, 255, 255, 0.18);
+            --deep-slate: #0a2f3f;
+            --accent-blue: #4475ef;
+            --shadow: rgba(3, 46, 87, 0.3);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-attachment: fixed;
+            transition: background-image 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            position: relative;
+        }
+
+        /* premium glass overlay for readability */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(3px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* main card container */
+        .container {
+            width: 50%;
+            background: var(--transp-white-2);
+            backdrop-filter: blur(14px);
+            margin: 5rem auto;
+            padding: 2rem 2rem 2rem 2rem;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 36px;
+            color: rgb(5, 41, 51);
+            min-height: 560px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        h1.heading {
+            text-align: center;
+            color: #0a2f3f;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 2.1rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(255,255,240,0.3);
+        }
+
+        /* form grid */
+        form {
+            display: grid;
+            grid-template-columns: 72% 25%;
+            grid-gap: 3%;
+            margin-bottom: 1.8rem;
+        }
+
+        input, .btn {
+            background-color: transparent;
+            padding: 0.85rem 1rem;
+            border-radius: 40px;
+            outline: none;
+            transition: all 0.25s;
+            font-weight: 500;
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.9);
+            color: #0a2f3f;
+            font-size: 1rem;
+            padding-left: 1.4rem;
+        }
+
+        input::placeholder {
+            color: #2c5a6e;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        input:focus {
+            background: rgba(255, 255, 255, 0.98);
+            border-color: #04009A;
+            box-shadow: 0 0 0 3px rgba(4, 0, 154, 0.2);
+        }
+
+        .btn {
+            border: 2px solid #04009A;
+            cursor: pointer;
+            color: #04009A;
+            background-color: rgba(255, 255, 255, 0.6);
+            font-weight: 700;
+            font-size: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            background-color: rgb(5, 41, 51);
+            color: #fff;
+            border-color: rgb(5, 41, 51);
+            box-shadow: 0 10px 18px rgba(0,0,0,0.2);
+        }
+
+        /* weather info layout */
+        .weather {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .left {
+            width: 100%;
+            padding: 1.2rem 0.8rem;
+            border-radius: 28px;
+            line-height: 2.6;
+            text-transform: uppercase;
+            background: var(--transp-white-2);
+            backdrop-filter: blur(12px);
+            flex: 1.2;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .temp {
+            font-weight: 800;
+            font-size: 3rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .city {
+            font-size: 1.7rem;
+            font-weight: 600;
+            word-break: break-word;
+            margin-top: 5px;
+        }
+
+        .right {
+            border-radius: 28px;
+            text-align: center;
+            width: 100%;
+            background: var(--transp-white-2);
+            backdrop-filter: blur(12px);
+            flex: 1;
+            min-width: 150px;
+            padding: 1rem 0.5rem;
+        }
+
+        .icon img {
+            filter: drop-shadow(2px 6px 12px rgba(0, 0, 0, 0.3));
+            width: 90px;
+            transition: transform 0.2s;
+        }
+
+        .condition {
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-transform: capitalize;
+            padding: 6px 0;
+        }
+
+        .condition p:first-child {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: rgba(0, 0, 0, 0.2);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 6px 18px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            color: #0a2f3f;
+        }
+
+        /* loading spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(4,0,154,0.2);
+            border-radius: 50%;
+            border-top-color: #04009A;
+            animation: spin 0.7s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* responsive */
+        @media only screen and (max-width: 1000px) {
+            .container { width: 80%; }
+        }
+        @media only screen and (max-width: 700px) {
+            .weather { flex-direction: column; }
+            .container { width: 90%; margin: 2rem auto; padding: 1.5rem; }
+            .temp { font-size: 2.3rem; }
+            .city { font-size: 1.3rem; }
+            form { grid-template-columns: 100%; gap: 12px; }
+        }
+
+        /* error / city not found style subtle */
+        .error-highlight {
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body id="appBody">
+    <div class="container">
+        <h1 class="heading">WEATHER APP</h1>
+        
+        <form id="weatherForm">
+            <input type="text" id="cityInput" name="city" placeholder="e.g., Paris, Tokyo, New York, Harare" autocomplete="off">
+            <button type="submit" class="btn" id="searchBtn"> Search</button>
+        </form>
+        
+        <div class="weather" id="weatherContainer">
+            <div class="left">
+                <h2 class="temp" id="tempDisplay">--°C</h2>
+                <h2 class="city" id="cityDisplay">City of dreams</h2>
+            </div>
+            <div class="right">
+                <div class="icon">
+                    <img id="weatherIcon" src="https://openweathermap.org/img/w/03d.png" alt="weather icon" width="90">
+                </div>
+                <div class="condition">
+                    <p id="descriptionText" Ready for adventure</p>
+                    <p id="dayText">Discover the world</p>
+                </div>
+            </div>
+        </div>
+        <footer> Live weather • City-driven backgrounds</footer>
+    </div>
+
+    <script>
+        // ==============================================================
+        // WEATHER APP WITH DYNAMIC CITY BACKGROUNDS
+        // Core functionality: background changes based on city name (matching city + fallback by weather condition)
+        // Uses OpenWeatherMap API, features city-specific backgrounds & geo mood.
+        // ==============================================================
+        
+        // ---------- API CONFIG ----------
+        const API_KEY = "06c921750b9a82d8f5d1294e1586276f";  // OpenWeather API key (active free tier)
+        const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
+        
+        // ---------- DEFAULT BACKGROUND (global fallback: misty mountains) ----------
+        const DEFAULT_BG = "https://images.pexels.com/photos/3008509/pexels-photo-3008509.jpeg?auto=compress&cs=tinysrgb&w=1600";
+        
+        // ========== 1. CITY-SPECIFIC BACKGROUNDS (high quality urban sceneries) ==========
+        // These backgrounds reflect the spirit of each city — exactly as requested: background based on the city.
+        const cityBackgroundMap = {
+            "london": "https://images.pexels.com/photos/460672/pexels-photo-460672.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "paris": "https://images.pexels.com/photos/338515/pexels-photo-338515.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "tokyo": "https://images.pexels.com/photos/2187605/pexels-photo-2187605.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "harare": "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "new york": "https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "newyork": "https://images.pexels.com/photos/466685/pexels-photo-466685.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "dubai": "https://images.pexels.com/photos/2467271/pexels-photo-2467271.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "sydney": "https://images.pexels.com/photos/1797167/pexels-photo-1797167.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "rome": "https://images.pexels.com/photos/1797161/pexels-photo-1797161.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "moscow": "https://images.pexels.com/photos/209831/pexels-photo-209831.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "cairo": "https://images.pexels.com/photos/3124376/pexels-photo-3124376.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "mumbai": "https://images.pexels.com/photos/2387873/pexels-photo-2387873.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "beijing": "https://images.pexels.com/photos/258117/pexels-photo-258117.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "rio de janeiro": "https://images.pexels.com/photos/1076758/pexels-photo-1076758.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "cape town": "https://images.pexels.com/photos/2583852/pexels-photo-2583852.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "berlin": "https://images.pexels.com/photos/2559941/pexels-photo-2559941.jpeg?auto=compress&cs=tinysrgb&w=1600"
+        };
+        
+        // ========== 2. WEATHER CONDITION FALLBACK BACKGROUNDS ==========
+        // (only used if city not in the map above — keeps vibe aligned with weather)
+        const weatherBackgrounds = {
+            "Clear": "https://images.pexels.com/photos/1693095/pexels-photo-1693095.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Clouds": "https://images.pexels.com/photos/209831/pexels-photo-209831.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Rain": "https://images.pexels.com/photos/1529360/pexels-photo-1529360.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Drizzle": "https://images.pexels.com/photos/2583852/pexels-photo-2583852.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Thunderstorm": "https://images.pexels.com/photos/1118869/pexels-photo-1118869.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Snow": "https://images.pexels.com/photos/33468/snow-landscape-winter-snowy.jpg?auto=compress&cs=tinysrgb&w=1600",
+            "Mist": "https://images.pexels.com/photos/3124376/pexels-photo-3124376.jpeg?auto=compress&cs=tinysrgb&w=1600",
+            "Haze": "https://images.pexels.com/photos/3747468/pexels-photo-3747468.jpeg?auto=compress&cs=tinysrgb&w=1600"
+        };
+        
+        // Helper: get proper city background (case-insensitive)
+        function getCityBackgroundImage(cityNameRaw) {
+            if (!cityNameRaw) return null;
+            const normalizedCity = cityNameRaw.trim().toLowerCase();
+            // direct match
+            if (cityBackgroundMap[normalizedCity]) {
+                return cityBackgroundMap[normalizedCity];
+            }
+            // partial alias: remove spaces variations (e.g., "newyork" already handled)
+            return null;
+        }
+        
+        // --- dynamic background setter: priority #1 CITY, #2 weather condition, #3 default
+        function setBackgroundByCityAndWeather(cityName, weatherCondition = null) {
+            const bodyEl = document.getElementById('appBody');
+            let bgUrl = null;
+            
+            // FIRST: try to get city-specific background (highest priority, as per requirement)
+            if (cityName) {
+                bgUrl = getCityBackgroundImage(cityName);
+            }
+            
+            // SECOND: if no city background, fallback to weather condition background
+            if (!bgUrl && weatherCondition && weatherBackgrounds[weatherCondition]) {
+                bgUrl = weatherBackgrounds[weatherCondition];
+            }
+            
+            // FINAL: default fallback
+            if (!bgUrl) {
+                bgUrl = DEFAULT_BG;
+            }
+            
+            // apply background with smooth transition
+            bodyEl.style.backgroundImage = `url('${bgUrl}')`;
+            bodyEl.style.backgroundSize = "cover";
+            bodyEl.style.backgroundPosition = "center center";
+            bodyEl.style.backgroundAttachment = "fixed";
+        }
+        
+        // --- Helper: get weekday name using timezone offset (accurate local day)
+        function getLocalDayName(dtUnix, timezoneOffsetSec = 0) {
+            if (!dtUnix) return "Today";
+            const utcDate = new Date(dtUnix * 1000);
+            const localTimestamp = utcDate.getTime() + (timezoneOffsetSec * 1000);
+            const localDate = new Date(localTimestamp);
+            return localDate.toLocaleDateString('en-US', { weekday: 'long' });
+        }
+        
+        // --- EXCEPTION HANDLER (alert "City information is not available to Weather API" + reset + fallback bg)
+        function handleCityNotFound(cityQuery) {
+            // exactly as requested: alert message
+            alert("City information is not available to Weather API");
+            
+            // update UI elements gracefully
+            document.getElementById('tempDisplay').innerHTML = '--°C';
+            document.getElementById('cityDisplay').innerHTML = cityQuery ? `${cityQuery} (unavailable)` : 'Not found';
+            document.getElementById('descriptionText').innerHTML = ' Location unknown';
+            document.getElementById('dayText').innerHTML = 'Try another city';
+            const iconImg = document.getElementById('weatherIcon');
+            if (iconImg) {
+                iconImg.src = "https://openweathermap.org/img/w/50d.png";
+            }
+            // set background based on fallback (city null, weather null)
+            setBackgroundByCityAndWeather(null, null);
+        }
+        
+        // --- Fetch real weather & handle city-based background priority
+        async function fetchWeatherForCity(cityName) {
+            if (!cityName || cityName.trim() === "") {
+                alert("Please enter a beautiful city name ");
+                return;
+            }
+            
+            const trimmedCity = cityName.trim();
+            
+            // show loading state
+            document.getElementById('tempDisplay').innerHTML = '<span></span> --°C';
+            document.getElementById('cityDisplay').innerHTML = trimmedCity;
+            document.getElementById('descriptionText').innerHTML = 'Fetching atmosphere';
+            document.getElementById('dayText').innerHTML = '';
+            
+            const url = `${BASE_URL}?q=${encodeURIComponent(trimmedCity)}&units=metric&appid=${API_KEY}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                // API error handling (404, invalid city, etc)
+                if (!response.ok || data.cod === "404" || data.cod === "400" || (data.cod && data.cod !== 200)) {
+                    handleCityNotFound(trimmedCity);
+                    return;
+                }
+                
+                // ---- SUCCESS: extract weather data ----
+                const temperature = Math.round(data.main.temp);
+                const officialCityName = data.name;
+                const country = data.sys.country ? `, ${data.sys.country}` : '';
+                const description = data.weather[0].description;
+                const iconCode = data.weather[0].icon;
+                const weatherMain = data.weather[0].main;  // e.g., Clear, Clouds
+                const dtUnix = data.dt;
+                const timezoneOffset = data.timezone || 0;
+                const dayName = getLocalDayName(dtUnix, timezoneOffset);
+                
+                // update DOM elements with fresh data
+                document.getElementById('tempDisplay').innerHTML = `${temperature}°C`;
+                document.getElementById('cityDisplay').innerHTML = `${officialCityName}${country}`;
+                const capitalizedDesc = description.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                document.getElementById('descriptionText').innerHTML = capitalizedDesc;
+                document.getElementById('dayText').innerHTML = dayName;
+                
+                const weatherIcon = document.getElementById('weatherIcon');
+                if (weatherIcon) {
+                    weatherIcon.src = `https://openweathermap.org/img/w/${iconCode}.png`;
+                    weatherIcon.alt = description;
+                }
+                
+                // **** CORE FEATURE: Set background BASED ON CITY (priority) ****
+                // We pass the official city name returned by API (most accurate) and weather condition as fallback
+                setBackgroundByCityAndWeather(officialCityName, weatherMain);
+                
+            } catch (error) {
+                console.error("Network or fetch error:", error);
+                // network error acts like city not available to API
+                alert("City information is not available to Weather API");
+                setBackgroundByCityAndWeather(null, null);
+                document.getElementById('tempDisplay').innerHTML = '--°C';
+                document.getElementById('cityDisplay').innerHTML = trimmedCity;
+                document.getElementById('descriptionText').innerHTML = 'Connection failed';
+                document.getElementById('dayText').innerHTML = 'Check internet';
+                const iconImg = document.getElementById('weatherIcon');
+                if (iconImg) iconImg.src = "https://openweathermap.org/img/w/50d.png";
+            }
+        }
+        
+        // --- additional method to set city background even before API responds? We'll rely on API result + city matching.
+        // Also, we support loading random initial background that's neutral.
+        
+        // ---- Form submission event ----
+        const weatherForm = document.getElementById('weatherForm');
+        const cityInputField = document.getElementById('cityInput');
+        
+        weatherForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cityValue = cityInputField.value.trim();
+            if (cityValue === "") {
+                alert(" Enter a city to see its skyline and weather!");
+                return;
+            }
+            fetchWeatherForCity(cityValue);
+            // optional: keep input value for clarity, not clearing.
+        });
+        
+        // ---- EXTRA: bonus allow pressing Enter triggers form already, all good.
+        
+        // ----- Dynamic background also updates when city specific city typed manually? Already covered.
+        // Demonstration: on page load we set a neutral cinematic background + ready state
+        window.addEventListener('DOMContentLoaded', () => {
+            // set initial default background (graceful)
+            const body = document.getElementById('appBody');
+            body.style.backgroundImage = `url('${DEFAULT_BG}')`;
+            body.style.backgroundSize = "cover";
+            body.style.backgroundPosition = "center";
+            
+            // default placeholder content
+            document.getElementById('tempDisplay').innerHTML = '--°C';
+            document.getElementById('cityDisplay').innerHTML = 'Anywhere';
+            document.getElementById('descriptionText').innerHTML = 'Search a city';
+            document.getElementById('dayText').innerHTML = 'City vibe';
+            cityInputField.focus();
+            
+            // optional welcome message not intrusive
+            console.log(" Weather app ready — background changes based on city & weather condition!");
+        });
+        
+        // ---- edge enhancement: if user clicks on a predefined city showcase? no, but all works.
+        // Additional feature: for cities that have specific background, they will see iconic skylines 
+        // e.g. London (Thames), Tokyo (Shibuya), Paris (Eiffel), Harare (warm tones) etc.
+        // Weather condition backgrounds only appear for non-mapped cities — makes UX robust.
+        
+        // also we include dynamic background update after API: if the city is "Paris", we show paris background.
+        // if city "Mumbai", background changes to mumbai skyline.
+        // If city not in city map but has weather "Clear", sunny background; else default.
+        
+        // ---- fixed: ensure that the alert matches exactly "City information is not available to Weather API"
+        // which is already inside handleCityNotFound and network error block.
+        
+        // Additionally we've added more stunning city backgrounds for Dubai, Rome, Sydney, etc.
+        // Background rotating is smooth via CSS transition.
+    </script>
+</body>
+</html>
